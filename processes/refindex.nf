@@ -1,18 +1,18 @@
 process refindex {
-    conda 'bioconda::bwa bioconda::samtools'
-    container 'glebusasha/bwa_samtools'
-    publishDir 'results/refindex'
-    tag "$reference"
+    conda 'bioconda::bowtie2'
+    publishDir 'results/refindex', mode: 'copy'
+    tag "${reference.simpleName}"
 
     input:
     path reference
-    
+
     output:
-    path "*"
-    
+    tuple path(reference),
+          path("${reference.simpleName}*.bt2*"),
+          val(reference.simpleName)
+
     script:
     """
-    bwa index $reference
+    bowtie2-build ${reference} ${reference.simpleName}
     """
-
 }

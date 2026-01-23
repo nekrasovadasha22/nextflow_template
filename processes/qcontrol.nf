@@ -1,6 +1,5 @@
 process qcontrol {
-    conda 'bioconda::fastp'
-    container 'nanozoo/fastp:0.23.1--9f2e255'
+    conda 'bioconda::trimmomatic'
     publishDir 'results/qcontrol'
     tag "$sid"
     memory '2 GB'
@@ -9,18 +8,21 @@ process qcontrol {
     tuple val(sid), path(reads)
     
     output:
-    tuple val(sid), path("${sid}_R1.fq"), path("${sid}_R2.fq")
-    path("*.json"), emit: json
+    tuple val(sid), path("${sid}_R1_paired.fq"), path("${sid}_R2_paired.fq")
     
     script:
     """
-    fastp \
-        --in1 ${reads[0]} \
-        --in2 ${reads[1]}\
-        --out1 "${sid}_R1.fq" \
-        --out2 "${sid}_R2.fq" \
-        --html ${sid}.fastp_stats.html \
-        --json ${sid}.fastp_stats.json  
+    trimmomatic PE \
+        ${reads[0]} \
+        ${reads[1]}\
+        "${sid}_R1_paired.fq" "${sid}_R1_unpaired.fq"\
+        "${sid}_R2_paired.fq" "${sid}_R1_unpaired.fq"\
+        ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 \
+        LEADING:3 \
+        TRAILING:3 \
+        SLIDINGWINDOW:4:20 \
+        MINLEN:50  
     """
 
 }
+
